@@ -1,0 +1,124 @@
+{% extends 'routes/base.html' %}
+
+{% block title %}Shortest Route - Flight Routes System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-tachometer-alt"></i> Find Shortest Route Between Two Airports</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.from_airport.id_for_label }}" class="form-label">From Airport</label>
+                                {{ form.from_airport }}
+                                {% if form.from_airport.errors %}
+                                    <div class="text-danger">{{ form.from_airport.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.to_airport.id_for_label }}" class="form-label">To Airport</label>
+                                {{ form.to_airport }}
+                                {% if form.to_airport.errors %}
+                                    <div class="text-danger">{{ form.to_airport.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>
+                    {% endif %}
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Find Shortest Route
+                    </button>
+                    <a href="{% url 'home' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                </form>
+            </div>
+        </div>
+
+        {% if result %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5><i class="fas fa-route"></i> Search Results</h5>
+            </div>
+            <div class="card-body">
+                {% if result.found %}
+                    <div class="alert alert-success">
+                        <h6><i class="fas fa-check-circle"></i> Shortest Route Found!</h6>
+                        <p><strong>Route:</strong> {{ result.route_info.route_name }}</p>
+                        <p><strong>Total Duration:</strong> {{ result.route_info.total_duration }} minutes</p>
+                    </div>
+                    
+                    <h6>Route Segments:</h6>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-success">
+                                <tr>
+                                    <th>Position</th>
+                                    <th>Airport Code</th>
+                                    <th>Airport Name</th>
+                                    <th>Duration</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for segment in result.route_info.segments %}
+                                <tr {% if segment.position == result.route_info.from_position or segment.position == result.route_info.to_position %}class="table-warning"{% endif %}>
+                                    <td><span class="badge bg-primary">{{ segment.position }}</span></td>
+                                    <td><strong>{{ segment.airport_code.code }}</strong></td>
+                                    <td>{{ segment.airport_code.name }}</td>
+                                    <td>{{ segment.duration }} min</td>
+                                    <td>
+                                        {% if segment.position == result.route_info.from_position %}
+                                            <span class="badge bg-success">Departure</span>
+                                        {% elif segment.position == result.route_info.to_position %}
+                                            <span class="badge bg-danger">Arrival</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Transit</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle"></i> No Route Found</h6>
+                        <p>{{ result.message }}</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> How it Works</h5>
+            </div>
+            <div class="card-body">
+                <p class="small">This tool finds the shortest route between two airports by:</p>
+                <ol class="small">
+                    <li>Finding routes that contain both airports</li>
+                    <li>Calculating total duration for each possible path</li>
+                    <li>Returning the path with minimum duration</li>
+                </ol>
+                
+                <div class="alert alert-info small">
+                    <strong>Note:</strong> This searches within existing route definitions. Both airports must be part of the same route for a path to be found.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

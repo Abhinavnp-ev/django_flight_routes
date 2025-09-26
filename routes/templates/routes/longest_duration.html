@@ -1,0 +1,63 @@
+{% extends 'routes/base.html' %}
+
+{% block title %}Longest Duration - Flight Routes System{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h5><i class="fas fa-clock"></i> Longest Node Based on Duration in Airport Routes</h5>
+    </div>
+    <div class="card-body">
+        {% if longest_routes %}
+            <div class="alert alert-success">
+                <h6><i class="fas fa-trophy"></i> Maximum Duration Found: {{ max_duration }} minutes</h6>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>Route Name</th>
+                            <th>Position</th>
+                            <th>Airport Code</th>
+                            <th>Airport Name</th>
+                            <th>City</th>
+                            <th>Duration</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for route in longest_routes %}
+                        <tr>
+                            <td><strong>{{ route.route_name }}</strong></td>
+                            <td><span class="badge bg-primary">{{ route.position }}</span></td>
+                            <td><strong>{{ route.airport_code.code }}</strong></td>
+                            <td>{{ route.airport_code.name }}</td>
+                            <td>{{ route.airport_code.city }}</td>
+                            <td><span class="badge bg-danger">{{ route.duration }} minutes</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% if longest_routes|length > 1 %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> Multiple routes have the same maximum duration.
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-warning">
+                <h6><i class="fas fa-exclamation-triangle"></i> No Routes Found</h6>
+                <p>No airport routes are available in the system.</p>
+                <a href="{% url 'add_airport_route' %}" class="btn btn-primary">Add Route</a>
+            </div>
+        {% endif %}
+        
+        <div class="mt-3">
+            <a href="{% url 'home' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'routes/base.html' %}
+
+{% block title %}Home - Flight Routes System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron bg-primary text-white p-5 rounded mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <h1 class="display-4"><i class="fas fa-plane"></i> Flight Routes System</h1>
+            <p class="lead">Manage airports, routes, and analyze flight data efficiently</p>
+            <hr class="my-4">
+            <p>Complete solution for Django Machine Test - Flight Routes Management</p>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-building fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Total Airports</h5>
+                <h2 class="text-primary">{{ total_airports }}</h2>
+                <a href="{% url 'add_airport' %}" class="btn btn-primary">Manage Airports</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-route fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Total Routes</h5>
+                <h2 class="text-success">{{ total_routes }}</h2>
+                <a href="{% url 'add_airport_route' %}" class="btn btn-success">Manage Routes</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-analytics fa-3x text-warning mb-3"></i>
+                <h5 class="card-title">Route Names</h5>
+                <h2 class="text-warning">{{ route_names|length }}</h2>
+                <a href="{% url 'search_nth_node' %}" class="btn btn-warning">Analyze Routes</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-tasks"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'search_nth_node' %}" class="btn btn-outline-info">
+                        <i class="fas fa-search"></i> Search Nth Node
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-line"></i> Analysis Tools</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'longest_duration' %}" class="btn btn-outline-danger">
+                        <i class="fas fa-clock"></i> Find Longest Duration
+                    </a>
+                    <a href="{% url 'shortest_route' %}" class="btn btn-outline-warning">
+                        <i class="fas fa-tachometer-alt"></i> Find Shortest Route
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if route_names %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-list"></i> Available Routes</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for route in route_names %}
+                    <div class="col-md-4 mb-2">
+                        <a href="{% url 'route_details' route %}" class="btn btn-outline-secondary btn-sm w-100">
+                            {{ route }}
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+
